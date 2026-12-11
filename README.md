@@ -12,6 +12,10 @@ npm run dev        # http://localhost:5180
 npm run build      # typecheck + production build into dist/
 ```
 
+## Where it's hosted
+
+Every push to `main` publishes the app to GitHub Pages at https://pranjalg8.github.io/pwp-planner-next/ (`.github/workflows/pages.yml`). Guest reply links point there, as `#/r/CODE`. Pages has to be switched on once in the repo's settings, with **GitHub Actions** as the source.
+
 Sign-in needs a core-services account in the `wedding` tenant (a tenant-admin invites people; Cognito emails a temporary password, and the app asks for a new one on first sign-in).
 
 ## Layout
