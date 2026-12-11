@@ -84,3 +84,12 @@ a.button.secondary { background: transparent; color: var(--plum); border: 1px so
 main.guest { max-width: 34rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
 main.guest h1 { margin-top: 0.2rem; }
 main.guest > button { width: 100%; margin-top: 0.5rem; }
+
+/* Travel & stay (step 4) */
+.tabs { display: flex; gap: 0.25rem; margin: 0 0 0.75rem; overflow-x: auto; }
+button.tab { background: transparent; color: var(--plum); border: 1px solid var(--line); border-radius: 999px; padding: 0.35rem 0.8rem; white-space: nowrap; }
+button.tab.active { background: var(--plum); color: #fff; border-color: var(--plum); }
+fieldset.leg { border: 1px solid var(--line); border-radius: 10px; padding: 0.5rem 0.9rem 0.8rem; margin: 0.75rem 0; }
+fieldset.leg legend { padding: 0 0.3rem; font-weight: 600; color: var(--plum); }
+fieldset.leg > label.check { margin-bottom: 0.6rem; }
+
