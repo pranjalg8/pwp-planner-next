@@ -14,6 +14,7 @@ import {
   type Family,
   type RunItem,
   type WeddingFunction,
+  withReplies,
 } from "../data";
 
 const EMPTY: WeddingFunction = { name: "", date: "2027-02-14", runSheet: [] };
@@ -32,7 +33,7 @@ export function Functions() {
     () => (functions.items ?? []).map((d) => ({ id: d.id, ...d.data })).sort(byDateTime),
     [functions.items],
   );
-  const fams = useMemo(() => (families.items ?? []).map((d) => d.data), [families.items]);
+  const fams = useMemo(() => (families.items ?? []).map(withReplies), [families.items]);
 
   if (functions.error || families.error)
     return (
