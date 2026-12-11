@@ -14,14 +14,20 @@ import {
   type Member,
   type Side,
   type WeddingFunction,
+  buildGuestView,
+  guestNote,
+  withReplies,
 } from "../data";
+import { replyBox } from "../api";
+import { HOSTS } from "../config";
+import { ReplyLink } from "../components/ReplyLink";
 
 const EMPTY: Family = { name: "", side: "groom", members: [], invited: [], replies: {} };
 
 export function Guests() {
   const families = useCollection<Family>(COLLECTIONS.families);
   const functions = useCollection<WeddingFunction>(COLLECTIONS.functions);
-  const [editing, setEditing] = useState<{ id: string; data: Family }>();
+  const [editing, setEditing] = useState<{ id: string; data: Family; note?: string }>();
   const [query, setQuery] = useState("");
   const [side, setSide] = useState<Side | "all">("all");
   const [fn, setFn] = useState<string>("all");
@@ -37,7 +43,7 @@ export function Guests() {
     return (families.items ?? [])
       .filter((d) => side === "all" || d.data.side === side)
       .filter((d) => fn === "all" || d.data.invited.includes(fn))
-      .filter((d) => !waitingOnly || awaits(d.data))
+      .filter((d) => !waitingOnly || awaits(withReplies(d)))
       .filter(
         (d) =>
           !q ||
@@ -60,7 +66,7 @@ export function Guests() {
 
   const all = families.items;
   const people = all.reduce((n, d) => n + d.data.members.length, 0);
-  const waiting = all.filter((d) => awaits(d.data)).length;
+  const waiting = all.filter((d) => awaits(withReplies(d))).length;
 
   return (
     <section>
@@ -77,13 +83,20 @@ export function Guests() {
       {editing && (
         <FamilyEditor
           key={editing.id}
+          id={editing.id}
           initial={editing.data}
+          note={editing.note}
           functions={fns}
           isNew={!all.some((d) => d.id === editing.id)}
           onCancel={() => setEditing(undefined)}
           onSave={async (data) => {
             await families.save(editing.id, data);
+            // Keep what the guest sees in step with the family (best effort; the link still works).
+            if (data.replyLink) await replyBox.put(COLLECTIONS.families, editing.id, buildGuestView(data, fns, HOSTS)).catch(() => undefined);
             setEditing(undefined);
+          }}
+          onFirstLink={async (data) => {
+            await families.save(editing.id, { ...data, replyLink: true });
           }}
           onDelete={async () => {
             await families.remove(editing.id);
@@ -120,7 +133,7 @@ export function Guests() {
       ) : (
         <ul className="list">
           {shown.map((d) => (
-            <FamilyRow key={d.id} doc={d} functions={fns} onOpen={() => setEditing({ id: d.id, data: d.data })} />
+            <FamilyRow key={d.id} doc={d} functions={fns} onOpen={() => setEditing({ id: d.id, data: withReplies(d), note: guestNote(d) })} />
           ))}
           {shown.length === 0 && <li className="muted">No family matches these filters.</li>}
         </ul>
@@ -138,13 +151,14 @@ function Stat({ n, label }: { n: number; label: string }) {
 }
 
 function FamilyRow({ doc, functions, onOpen }: { doc: Doc<Family>; functions: { id: string; name: string }[]; onOpen: () => void }) {
-  const f = doc.data;
+  const f = withReplies(doc);
+  const byLink = !!doc.repliedAt && doc.repliedAt > doc.updatedAt;
   return (
     <li>
       <button className="rowbtn" onClick={onOpen}>
         <span>
           <strong>{f.name}</strong>
-          <span className="muted"> · {f.members.length} {f.members.length === 1 ? "person" : "people"}{f.city ? ` · ${f.city}` : ""}</span>
+          <span className="muted"> · {f.members.length} {f.members.length === 1 ? "person" : "people"}{f.city ? ` · ${f.city}` : ""}{byLink ? " · replied by link" : ""}</span>
         </span>
         <span className="chips">
           {functions
@@ -165,19 +179,26 @@ function FamilyRow({ doc, functions, onOpen }: { doc: Doc<Family>; functions: { 
 }
 
 function FamilyEditor({
+  id,
   initial,
+  note,
   functions,
   isNew,
   onSave,
   onCancel,
   onDelete,
+  onFirstLink,
 }: {
+  id: string;
   initial: Family;
+  /** The guest's note from their latest reply through the link, if that reply is in effect. */
+  note?: string;
   functions: ({ id: string } & WeddingFunction)[];
   isNew: boolean;
   onSave: (f: Family) => Promise<void>;
   onCancel: () => void;
   onDelete: () => Promise<void>;
+  onFirstLink: (f: Family) => Promise<void>;
 }) {
   const [f, setF] = useState<Family>(initial);
   const [busy, setBusy] = useState(false);
@@ -294,10 +315,30 @@ function FamilyEditor({
         );
       })}
 
+      {note && (
+        <p className="guestnote">
+          <strong>Their note:</strong> {note}
+        </p>
+      )}
       <label>
         Notes
         <textarea value={f.notes ?? ""} onChange={(e) => set({ notes: e.target.value })} rows={2} />
       </label>
+
+      <h3>Reply link</h3>
+      {isNew ? (
+        <p className="muted">Save the family first, then make its reply link.</p>
+      ) : (
+        <ReplyLink
+          familyId={id}
+          family={initial}
+          functions={functions}
+          onFirstLink={async () => {
+            await onFirstLink(initial); // saves only what was already saved, plus the flag
+            set({ replyLink: true });
+          }}
+        />
+      )}
 
       {error && <p className="error">{error}</p>}
       <div className="row">

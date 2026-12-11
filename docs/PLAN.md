@@ -15,7 +15,7 @@ Households and guests, replies per function, travel and pickups, rooms, function
 | Photos, quotes, receipts | files-service (presigned S3) |
 | Who changed what | audit-service |
 | Read-only links for vendors | share-service (expiring, view-only) |
-| Guests replying without an account | **not built yet**: a small public reply route with a code and a rate limit, added to an existing stack (step 3) |
+| Guests replying without an account | db-service reply boxes (core-services PR 15): a code per family, public `POST /reply/open` and `/reply/send`, throttled, no new stack (step 3) |
 
 ## Data model (db collections, one item per thing)
 
@@ -36,7 +36,7 @@ Lists are small (a few hundred items), so pages load a whole collection and filt
 
 1. Repo, sign-in, empty pages (this PR)
 2. Guests, households, functions
-3. Public reply route in core-services (PR there, deployed with its two-run workflow)
+3. Guest reply links: reply boxes in core-services (PR 15 there, deployed with its two-run workflow) and the guest page `#/r/CODE` here. A guest's reply counts when it is newer than the family's last save here, so a later hand edit wins; counts are clamped to the family size. The guest sees the family name and its invited functions (date, time, venue, map, dress), never phone numbers or member names.
 4. Travel, pickups, rooms
 5. Vendors and money, tasks, shagun
 6. Optional one-time copy of current planner data, only on Pranjal's yes

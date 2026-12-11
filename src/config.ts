@@ -21,3 +21,6 @@ export const TENANT = "wedding";
 
 /** First day of the wedding week, used for the countdown on Home. Change here if dates move. */
 export const FIRST_DAY = "2027-02-13";
+
+/** How the couple is named on the guest reply page. */
+export const HOSTS = "Pranjal & Paridhi";

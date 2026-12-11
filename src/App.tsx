@@ -1,5 +1,6 @@
-// App shell: signs the person in, checks they belong to the wedding tenant, then shows
-// the navigation and the current page. Failure modes: a signed-in account from another
+// App shell: a guest reply link (#/r/CODE) opens the guest page with no sign-in; anything
+// else signs the planner in, checks they belong to the wedding tenant, then shows the
+// navigation and the current page. Failure modes: a signed-in account from another
 // core-services tenant sees a clear notice instead of empty pages.
 import { useCallback, useEffect, useState, type ComponentType } from "react";
 import { getIdentity, signOut, type Identity } from "./auth";
@@ -10,6 +11,7 @@ import { Home } from "./pages/Home";
 import { Placeholder } from "./pages/Placeholder";
 import { Guests } from "./pages/Guests";
 import { Functions } from "./pages/Functions";
+import { Reply } from "./pages/Reply";
 
 const PAGES: Record<PagePath, ComponentType<{ me: Identity }>> = {
   home: Home,
@@ -21,7 +23,21 @@ const PAGES: Record<PagePath, ComponentType<{ me: Identity }>> = {
   shagun: () => <Placeholder title="Shagun" step={5} items={["Gifts received, by family", "Thank-you notes sent"]} />,
 };
 
+/** A guest reply link (#/r/XXXX-XXXX-XXXX) opens the guest page with no sign-in. */
+const REPLY_LINK = /^#\/r\/([A-Za-z0-9-]{12,20})$/;
+
 export function App() {
+  const [hash, setHash] = useState(location.hash);
+  useEffect(() => {
+    const on = () => setHash(location.hash);
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+  const code = hash.match(REPLY_LINK)?.[1];
+  return code ? <Reply code={code} /> : <Planner />;
+}
+
+function Planner() {
   const [me, setMe] = useState<Identity | null | undefined>(undefined);
   const route = useRoute();
   const load = useCallback(() => getIdentity().then((i) => setMe(i ?? null)), []);

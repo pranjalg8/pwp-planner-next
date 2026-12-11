@@ -27,6 +27,8 @@ export interface Family {
   /** function id -> number of people coming (absent = no reply yet, 0 = not coming) */
   replies: Record<string, number>;
   notes?: string;
+  /** True once a reply link exists, so saving the family also refreshes what the guest sees. */
+  replyLink?: boolean;
 }
 
 export interface RunItem {
@@ -135,4 +137,64 @@ export function headcount(families: Family[], functionId: string) {
     }
   }
   return { invitedFamilies, invitedPeople, repliedFamilies, coming, waiting, food, children };
+}
+
+// ---- Guest reply links -----------------------------------------------------------
+// What a guest sees (the reply box "view") and sends back (the "reply"). Both are versioned so
+// an old link keeps working if the shape changes later. The view holds no phone number and no
+// names of family members: anyone with the link can read it.
+
+export interface GuestView {
+  v: 1;
+  hosts: string;
+  family: string;
+  /** Most people the family can say are coming to one function. */
+  max: number;
+  functions: { id: string; name: string; date: string; start?: string; end?: string; venue?: string; mapLink?: string; dress?: string }[];
+}
+
+export interface GuestReply {
+  v: 1;
+  /** function id -> how many are coming (0 = not coming) */
+  counts: Record<string, number>;
+  note?: string;
+}
+
+export function buildGuestView(family: Family, functions: ({ id: string } & WeddingFunction)[], hosts: string): GuestView {
+  return {
+    v: 1,
+    hosts,
+    family: family.name,
+    max: Math.max(family.members.length, 1),
+    functions: functions
+      .filter((f) => family.invited.includes(f.id))
+      .map(({ id, name, date, start, end, venue, mapLink, dress }) => ({ id, name, date, start, end, venue, mapLink, dress })),
+  };
+}
+
+/**
+ * The replies to show for a family. A guest's reply counts only when it is newer than the last
+ * time the family was saved here, so a later hand edit (say, after a phone call) wins. Guest
+ * numbers are untrusted: only invited functions count, and each is clamped to 0..family size.
+ */
+export function effectiveReplies(doc: Doc<Family>): Record<string, number> {
+  const out = { ...doc.data.replies };
+  const counts = (doc.reply as Partial<GuestReply> | undefined)?.counts;
+  if (!counts || typeof counts !== "object" || !doc.repliedAt || doc.repliedAt <= doc.updatedAt) return out;
+  const max = Math.max(doc.data.members.length, 1);
+  for (const id of doc.data.invited) {
+    const n = (counts as Record<string, unknown>)[id];
+    if (typeof n === "number" && Number.isFinite(n)) out[id] = Math.min(max, Math.max(0, Math.floor(n)));
+  }
+  return out;
+}
+
+/** The family as the rest of the app should see it: guest replies merged in. */
+export const withReplies = (doc: Doc<Family>): Family => ({ ...doc.data, replies: effectiveReplies(doc) });
+
+/** A guest's note, if the latest guest reply is the one in effect. */
+export function guestNote(doc: Doc<Family>): string | undefined {
+  if (!doc.repliedAt || doc.repliedAt <= doc.updatedAt) return undefined;
+  const note = (doc.reply as Partial<GuestReply> | undefined)?.note;
+  return typeof note === "string" && note.trim() ? note.trim().slice(0, 500) : undefined;
 }

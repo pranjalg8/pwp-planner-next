@@ -32,6 +32,9 @@ export interface Doc<T> {
   createdAt: string;
   updatedAt: string;
   data: T;
+  /** The latest reply a guest sent through this item's reply link (any JSON; check before use). */
+  reply?: Record<string, unknown>;
+  repliedAt?: string;
 }
 
 const itemPath = (collection: string, id?: string) =>
@@ -66,3 +69,44 @@ export const integration = () =>
     "tenants",
     "/integration",
   );
+
+/** The owner's side of an item's reply link (core-services db reply boxes). */
+export interface ReplyBox {
+  code: string; // "XXXX-XXXX-XXXX"
+  view: Record<string, unknown>;
+  reply?: Record<string, unknown>;
+  repliedAt?: string;
+}
+const boxPath = (collection: string, id: string) =>
+  `/reply-boxes/${encodeURIComponent(collection)}/${encodeURIComponent(id)}`;
+export const replyBox = {
+  /** Creates the link or updates what the guest sees; keeps the same code unless rotate. */
+  put: (collection: string, id: string, view: object, rotate = false) =>
+    call<ReplyBox>("db", boxPath(collection, id), { method: "PUT", body: JSON.stringify({ view, ...(rotate ? { rotate } : {}) }) }),
+  get: (collection: string, id: string) => call<ReplyBox>("db", boxPath(collection, id)),
+  close: (collection: string, id: string) => call<void>("db", boxPath(collection, id), { method: "DELETE" }),
+};
+
+/**
+ * The guest's side: no sign-in, the code is the only credential. Every bad code is a 404;
+ * 429 means too many requests right now (the route is throttled for everyone).
+ */
+async function publicCall<T>(path: string, body: object): Promise<T> {
+  const res = await fetch(`${API.db}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const e = json?.error ?? {};
+    throw new ApiError(res.status, e.code ?? "unknown", e.message ?? res.statusText);
+  }
+  return json as T;
+}
+export const guestReply = {
+  open: (code: string) =>
+    publicCall<{ view: Record<string, unknown>; reply?: Record<string, unknown>; repliedAt?: string }>("/reply/open", { code }),
+  send: (code: string, reply: object) =>
+    publicCall<{ reply: Record<string, unknown>; repliedAt: string }>("/reply/send", { code, reply }),
+};
