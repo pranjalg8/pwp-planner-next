@@ -35,7 +35,15 @@ export function Reply({ code }: { code: string }) {
         if (!isView(view)) throw new Error("bad view");
         setView(view);
         const prev = reply as Partial<GuestReply> | undefined;
-        if (prev?.counts && typeof prev.counts === "object") setCounts(prev.counts as Record<string, number>);
+        // Keep only answers that still fit what they're invited to now (the family may have changed).
+        if (prev?.counts && typeof prev.counts === "object") {
+          const kept: Record<string, number> = {};
+          for (const f of view.functions) {
+            const n = (prev.counts as Record<string, unknown>)[f.id];
+            if (typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= view.max) kept[f.id] = n;
+          }
+          setCounts(kept);
+        }
         if (typeof prev?.note === "string") setNote(prev.note);
         setSentAt(repliedAt);
       })

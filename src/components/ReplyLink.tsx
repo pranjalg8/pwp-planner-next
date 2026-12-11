@@ -83,10 +83,13 @@ export function ReplyLink({
         <button
           type="button"
           onClick={() =>
-            void navigator.clipboard.writeText(url).then(() => {
-              setCopied(true);
-              setTimeout(() => setCopied(false), 1500);
-            })
+            void navigator.clipboard.writeText(url).then(
+              () => {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              },
+              () => setError("Couldn't copy. Select the link above and copy it by hand."),
+            )
           }
         >
           {copied ? "Copied" : "Copy link"}
