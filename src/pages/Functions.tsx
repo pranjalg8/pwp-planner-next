@@ -18,6 +18,11 @@ import {
 
 const EMPTY: WeddingFunction = { name: "", date: "2027-02-14", runSheet: [] };
 
+/** The list rows carry their db id; the saved item should not. */
+function withoutId({ id: _id, ...rest }: { id: string } & WeddingFunction): WeddingFunction {
+  return rest;
+}
+
 export function Functions() {
   const functions = useCollection<WeddingFunction>(COLLECTIONS.functions);
   const families = useCollection<Family>(COLLECTIONS.families);
@@ -81,7 +86,7 @@ export function Functions() {
                 </p>
                 <h2>{f.name}</h2>
               </div>
-              <button className="link" onClick={() => setEditing({ id: f.id, data: { ...EMPTY, ...f } })}>
+              <button className="link" onClick={() => setEditing({ id: f.id, data: { ...EMPTY, ...withoutId(f) } })}>
                 Edit
               </button>
             </div>

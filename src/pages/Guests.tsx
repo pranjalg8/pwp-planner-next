@@ -28,13 +28,16 @@ export function Guests() {
   const [waitingOnly, setWaitingOnly] = useState(false);
 
   const fns = useMemo(() => (functions.items ?? []).map((d) => ({ id: d.id, ...d.data })).sort(byDateTime), [functions.items]);
+  // A deleted function's id can stay on a family; only live functions count as waiting.
+  const live = useMemo(() => new Set(fns.map((f) => f.id)), [fns]);
+  const awaits = (f: Family) => f.invited.some((id) => live.has(id) && f.replies[id] === undefined);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (families.items ?? [])
       .filter((d) => side === "all" || d.data.side === side)
       .filter((d) => fn === "all" || d.data.invited.includes(fn))
-      .filter((d) => !waitingOnly || d.data.invited.some((id) => d.data.replies[id] === undefined))
+      .filter((d) => !waitingOnly || awaits(d.data))
       .filter(
         (d) =>
           !q ||
@@ -43,7 +46,7 @@ export function Guests() {
           d.data.members.some((m) => m.name.toLowerCase().includes(q)),
       )
       .sort((a, b) => a.data.name.localeCompare(b.data.name));
-  }, [families.items, query, side, fn, waitingOnly]);
+  }, [families.items, query, side, fn, waitingOnly, live]);
 
   if (families.error || functions.error)
     return (
@@ -57,7 +60,7 @@ export function Guests() {
 
   const all = families.items;
   const people = all.reduce((n, d) => n + d.data.members.length, 0);
-  const waiting = all.filter((d) => d.data.invited.some((id) => d.data.replies[id] === undefined)).length;
+  const waiting = all.filter((d) => awaits(d.data)).length;
 
   return (
     <section>
@@ -280,7 +283,7 @@ function FamilyEditor({
               >
                 <option value="">No reply yet</option>
                 <option value="0">Not coming</option>
-                {Array.from({ length: Math.max(f.members.length, 1) }, (_, i) => i + 1).map((n) => (
+                {Array.from({ length: Math.max(f.members.length, r ?? 0, 1) }, (_, i) => i + 1).map((n) => (
                   <option key={n} value={n}>
                     {n} coming
                   </option>
