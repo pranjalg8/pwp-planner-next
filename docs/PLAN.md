@@ -21,11 +21,8 @@ Households and guests, replies per function, travel and pickups, rooms, function
 
 | Collection | Item |
 |---|---|
-| `families` | name, side (bride/groom), contact, invited functions, personal code |
-| `guests` | family id, name, age group, food, notes |
-| `functions` | name, date, start/end, venue, dress theme |
-| `replies` | family id, per-function count, submitted at |
-| `runsheet` | function id, time, what, owner |
+| `families` | name, side (bride/groom/both), phone, city, members (name, adult/child, food), invited function ids, replies per function (how many coming; 0 = not coming), notes |
+| `functions` | name, date, start/end, venue, map link, dress theme, notes, run sheet rows (time, what, who) |
 | `travel` | family id, mode, number, arrival/return, pickup needed |
 | `pickups` | travel id, driver, car, time |
 | `rooms` | hotel, room no, family id, status (blocked/requested/confirmed) |
@@ -33,7 +30,7 @@ Households and guests, replies per function, travel and pickups, rooms, function
 | `tasks` | title, owner, due, done |
 | `shagun` | family id, amount/item, thank-you sent |
 
-Lists are small (a few hundred items), so pages load a whole collection and filter in the browser.
+Lists are small (a few hundred items), so pages load a whole collection and filter in the browser. Members and replies sit inside each family, and the run sheet inside each function, so one save covers one family or one function (changed in step 2 from separate guests, replies and runsheet collections).
 
 ## Build order
 

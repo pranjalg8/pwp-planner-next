@@ -8,11 +8,13 @@ import { NAV, useRoute, type PagePath } from "./routes";
 import { SignIn } from "./SignIn";
 import { Home } from "./pages/Home";
 import { Placeholder } from "./pages/Placeholder";
+import { Guests } from "./pages/Guests";
+import { Functions } from "./pages/Functions";
 
 const PAGES: Record<PagePath, ComponentType<{ me: Identity }>> = {
   home: Home,
-  guests: () => <Placeholder title="Guests" step={2} items={["Families and who is in each", "Which functions each family is invited to", "Replies per function, with counts"]} />,
-  functions: () => <Placeholder title="Functions" step={2} items={["Each function with date, time and venue", "Run sheet: what happens when, and who owns it", "Dress theme and notes for family"]} />,
+  guests: Guests,
+  functions: Functions,
   stay: () => <Placeholder title="Travel & stay" step={4} items={["Who arrives when, by train, flight or car", "Pickups with driver and car", "Rooms: hotel, room number, confirmed or not"]} />,
   vendors: () => <Placeholder title="Vendors & money" step={5} items={["Quotes side by side", "Advance, paid and still due", "Budget by category"]} />,
   tasks: () => <Placeholder title="Tasks" step={5} items={["Checklist by week", "Who owns each task", "What is late"]} />,
