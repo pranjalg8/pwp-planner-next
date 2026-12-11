@@ -1,0 +1,49 @@
+# Plan
+
+Approved by Pranjal on 11 Dec 2026 ("Start step 1"). Each step is a draft PR.
+
+## Scope (first version)
+
+Households and guests, replies per function, travel and pickups, rooms, functions with run sheets, vendors and payments, tasks, shagun register. Pranjal and Paridhi own it; family members get roles. The e-invite stays on the current invite site. Reminders are WhatsApp links the person taps (no WhatsApp API).
+
+## Backend: core-services
+
+| Need | core-services piece |
+|---|---|
+| Sign-in, family roles | Cognito pool + tenants-service (tenant `wedding`, per-app roles) |
+| Data | db-service collections (below) |
+| Photos, quotes, receipts | files-service (presigned S3) |
+| Who changed what | audit-service |
+| Read-only links for vendors | share-service (expiring, view-only) |
+| Guests replying without an account | **not built yet**: a small public reply route with a code and a rate limit, added to an existing stack (step 3) |
+
+## Data model (db collections, one item per thing)
+
+| Collection | Item |
+|---|---|
+| `families` | name, side (bride/groom), contact, invited functions, personal code |
+| `guests` | family id, name, age group, food, notes |
+| `functions` | name, date, start/end, venue, dress theme |
+| `replies` | family id, per-function count, submitted at |
+| `runsheet` | function id, time, what, owner |
+| `travel` | family id, mode, number, arrival/return, pickup needed |
+| `pickups` | travel id, driver, car, time |
+| `rooms` | hotel, room no, family id, status (blocked/requested/confirmed) |
+| `vendors` | name, category, quote, advance, paid, due dates, status |
+| `tasks` | title, owner, due, done |
+| `shagun` | family id, amount/item, thank-you sent |
+
+Lists are small (a few hundred items), so pages load a whole collection and filter in the browser.
+
+## Build order
+
+1. Repo, sign-in, empty pages (this PR)
+2. Guests, households, functions
+3. Public reply route in core-services (PR there, deployed with its two-run workflow)
+4. Travel, pickups, rooms
+5. Vendors and money, tasks, shagun
+6. Optional one-time copy of current planner data, only on Pranjal's yes
+
+## Hosting and cost
+
+Static build, no server of its own. The repo is public, so GitHub Pages serves it for free (not switched on yet). The code holds no secrets and all data sits behind sign-in, so a public repo is safe. Backend use stays inside AWS free tiers; nothing with a fixed monthly fee. Expected extra cost: under $0.25 a month.
