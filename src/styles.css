@@ -1,0 +1,43 @@
+/* Look: warm ivory paper, deep plum ink, marigold accent. Mobile first. */
+:root {
+  --paper: #fbf7f0;
+  --ink: #2b1830;
+  --muted: #6e5c70;
+  --accent: #d98b1f;
+  --plum: #5b2149;
+  --card: #ffffff;
+  --line: #eadfce;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, .brand { font-family: Georgia, "Times New Roman", serif; color: var(--plum); }
+h1 { font-size: 2rem; margin: 0.25rem 0 0.75rem; }
+h2 { font-size: 1.2rem; margin-top: 0; }
+.eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.75rem; color: var(--accent); margin: 0; }
+.muted { color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.25rem; margin: 1rem 0; }
+.notice { border-color: var(--accent); }
+.error { color: #a3261b; }
+.loading { padding: 2rem; color: var(--muted); }
+
+.shell header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); background: var(--card);
+  position: sticky; top: 0;
+}
+.brand { font-size: 1.3rem; text-decoration: none; }
+.brand span { color: var(--accent); }
+nav { display: flex; gap: 0.25rem; overflow-x: auto; flex: 1; }
+nav a { padding: 0.35rem 0.7rem; border-radius: 999px; color: var(--ink); text-decoration: none; white-space: nowrap; font-size: 0.9rem; }
+nav a.active { background: var(--plum); color: #fff; }
+.shell main { max-width: 52rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+
+.signin { max-width: 24rem; margin: 15vh auto 0; padding: 0 1rem; }
+form label { display: block; margin-bottom: 0.9rem; font-size: 0.9rem; }
+input { display: block; width: 100%; margin-top: 0.3rem; padding: 0.6rem 0.7rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+button { font: inherit; padding: 0.6rem 1rem; border: 0; border-radius: 8px; background: var(--plum); color: #fff; cursor: pointer; }
+button:disabled { opacity: 0.6; }
+button.link { background: none; color: var(--plum); padding: 0.3rem; }
