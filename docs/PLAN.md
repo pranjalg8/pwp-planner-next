@@ -46,4 +46,4 @@ Lists are small (a few hundred items), so pages load a whole collection and filt
 
 ## Hosting and cost
 
-Static build, no server of its own. Hosting: GitHub Pages (needs the repo public, or a paid GitHub plan for a private repo) or a `/wedding/` path on the core-services CloudFront distribution. Backend use stays inside AWS free tiers; nothing with a fixed monthly fee. Expected extra cost: under $0.25 a month.
+Static build, no server of its own. The repo is public, so GitHub Pages serves it for free (not switched on yet). The code holds no secrets and all data sits behind sign-in, so a public repo is safe. Backend use stays inside AWS free tiers; nothing with a fixed monthly fee. Expected extra cost: under $0.25 a month.
