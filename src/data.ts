@@ -1,6 +1,7 @@
 // Shapes of the wedding data and a small hook to load and save a collection.
-// Invariants: one db item per family and per function; members, replies and run sheet
-// rows live inside their parent item, so a page needs one list call, not dozens.
+// Invariants: one db item per family, function, trip and room; members, replies and run sheet
+// rows live inside their parent item, so a page needs one list call, not dozens. A trip or
+// room points at a family by id; if the family is deleted it shows as "Unknown family".
 // Ids are random UUIDs (allowed by core-services: /^[A-Za-z0-9_.-]{1,64}$/).
 // Failure modes: a failed save leaves the old item on screen and shows the error.
 import { useCallback, useEffect, useState } from "react";
@@ -49,7 +50,44 @@ export interface WeddingFunction {
   runSheet: RunItem[];
 }
 
-export const COLLECTIONS = { families: "families", functions: "functions" } as const;
+export type Mode = "train" | "flight" | "car" | "bus";
+
+/** One way of a trip. `at` is local wedding time as "2027-02-13T09:40" (no time zone). */
+export interface Leg {
+  mode: Mode;
+  number?: string; // train or flight number
+  at: string;
+  place?: string; // station, airport or address
+  /** true = someone needs picking up (arrival) or dropping off (departure) */
+  pickup: boolean;
+  driver?: string;
+  car?: string;
+}
+
+/** A family's travel: one item per family, arrival and return each optional. */
+export interface Trip {
+  familyId: string;
+  people: number;
+  arrive?: Leg;
+  depart?: Leg;
+  notes?: string;
+}
+
+export type RoomStatus = "blocked" | "requested" | "confirmed";
+
+export interface Room {
+  hotel: string;
+  number?: string;
+  /** the family staying here; empty = not given out yet */
+  familyId?: string;
+  beds?: number;
+  status: RoomStatus;
+  checkIn?: string; // "2027-02-13"
+  checkOut?: string;
+  notes?: string;
+}
+
+export const COLLECTIONS = { families: "families", functions: "functions", travel: "travel", rooms: "rooms" } as const;
 
 export function newId(): string {
   return crypto.randomUUID();
@@ -197,4 +235,10 @@ export function guestNote(doc: Doc<Family>): string | undefined {
   if (!doc.repliedAt || doc.repliedAt <= doc.updatedAt) return undefined;
   const note = (doc.reply as Partial<GuestReply> | undefined)?.note;
   return typeof note === "string" && note.trim() ? note.trim().slice(0, 500) : undefined;
+}
+
+/** "Sat 13 Feb, 09:40" for a local "2027-02-13T09:40". */
+export function shortDateTime(at: string): string {
+  const [date, time] = at.split("T");
+  return time ? `${shortDate(date)}, ${time.slice(0, 5)}` : shortDate(date);
 }

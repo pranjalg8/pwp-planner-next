@@ -11,13 +11,14 @@ import { Home } from "./pages/Home";
 import { Placeholder } from "./pages/Placeholder";
 import { Guests } from "./pages/Guests";
 import { Functions } from "./pages/Functions";
+import { Stay } from "./pages/Stay";
 import { Reply } from "./pages/Reply";
 
 const PAGES: Record<PagePath, ComponentType<{ me: Identity }>> = {
   home: Home,
   guests: Guests,
   functions: Functions,
-  stay: () => <Placeholder title="Travel & stay" step={4} items={["Who arrives when, by train, flight or car", "Pickups with driver and car", "Rooms: hotel, room number, confirmed or not"]} />,
+  stay: Stay,
   vendors: () => <Placeholder title="Vendors & money" step={5} items={["Quotes side by side", "Advance, paid and still due", "Budget by category"]} />,
   tasks: () => <Placeholder title="Tasks" step={5} items={["Checklist by week", "Who owns each task", "What is late"]} />,
   shagun: () => <Placeholder title="Shagun" step={5} items={["Gifts received, by family", "Thank-you notes sent"]} />,
