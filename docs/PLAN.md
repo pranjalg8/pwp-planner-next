@@ -23,9 +23,8 @@ Households and guests, replies per function, travel and pickups, rooms, function
 |---|---|
 | `families` | name, side (bride/groom/both), phone, city, members (name, adult/child, food), invited function ids, replies per function (how many coming; 0 = not coming), notes |
 | `functions` | name, date, start/end, venue, map link, dress theme, notes, run sheet rows (time, what, who) |
-| `travel` | family id, mode, number, arrival/return, pickup needed |
-| `pickups` | travel id, driver, car, time |
-| `rooms` | hotel, room no, family id, status (blocked/requested/confirmed) |
+| `travel` | one per family: family id, how many travelling, arrival and return (mode, train/flight number, when, station or airport, needs a pickup or drop, driver, car), notes. Drivers' lists are worked out from these, so there is no separate pickups collection |
+| `rooms` | hotel, room no, family id (empty = not given out), beds, status (blocked/requested/confirmed), check-in/out, notes |
 | `vendors` | name, category, quote, advance, paid, due dates, status |
 | `tasks` | title, owner, due, done |
 | `shagun` | family id, amount/item, thank-you sent |
@@ -43,4 +42,4 @@ Lists are small (a few hundred items), so pages load a whole collection and filt
 
 ## Hosting and cost
 
-Static build, no server of its own. The repo is public, so GitHub Pages serves it for free (not switched on yet). The code holds no secrets and all data sits behind sign-in, so a public repo is safe. Backend use stays inside AWS free tiers; nothing with a fixed monthly fee. Expected extra cost: under $0.25 a month.
+Static build, no server of its own. The repo is public, so GitHub Pages serves it for free at https://pranjalg8.github.io/pwp-planner-next/ (`.github/workflows/pages.yml`; Pages has to be switched on once in the repo settings). The code holds no secrets and all data sits behind sign-in, so a public repo is safe. Backend use stays inside AWS free tiers; nothing with a fixed monthly fee. Expected extra cost: under $0.25 a month.
